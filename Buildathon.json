@@ -1,0 +1,566 @@
+{
+  "name": "Direct Farm-to-Buyer Crop Marketplace Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Farmer Crop Submission Form",
+        "formDescription": "Submit your crop details to connect directly with buyers",
+        "formFields": {
+          "values": [
+            {
+              "fieldName": "farmerName",
+              "fieldLabel": "Farmer Name",
+              "requiredField": true
+            },
+            {
+              "fieldName": "whatsappNumber",
+              "fieldLabel": "WhatsApp Number",
+              "requiredField": true
+            },
+            {
+              "fieldName": "cropType",
+              "fieldLabel": "Crop Type",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Wheat"
+                  },
+                  {
+                    "option": "Rice"
+                  },
+                  {
+                    "option": "Corn"
+                  },
+                  {
+                    "option": "Soybeans"
+                  },
+                  {
+                    "option": "Cotton"
+                  },
+                  {
+                    "option": "Vegetables"
+                  },
+                  {
+                    "option": "Fruits"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldName": "quantity",
+              "fieldLabel": "Quantity (in kg)",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldName": "pricePerKg",
+              "fieldLabel": "Expected Price per kg",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldName": "location",
+              "fieldLabel": "Location/Region",
+              "requiredField": true
+            },
+            {
+              "fieldName": "additionalDetails",
+              "fieldLabel": "Additional Details",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "58688239-f11a-4e89-a0d3-2ddd49de311b",
+      "name": "Farmer Crop Submission Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.4,
+      "position": [
+        -1584,
+        96
+      ],
+      "webhookId": "9d063f3d-a660-44f2-9271-472f39653645"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "farmerName",
+              "value": "={{ $json.farmerName }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "whatsappNumber",
+              "value": "={{ $json.whatsappNumber }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "cropType",
+              "value": "={{ $json.cropType }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "quantity",
+              "value": "={{ $json.quantity }}",
+              "type": "number"
+            },
+            {
+              "id": "id-5",
+              "name": "pricePerKg",
+              "value": "={{ $json.pricePerKg }}",
+              "type": "number"
+            },
+            {
+              "id": "id-6",
+              "name": "location",
+              "value": "={{ $json.location }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "additionalDetails",
+              "value": "={{ $json.additionalDetails }}",
+              "type": "string"
+            },
+            {
+              "id": "id-8",
+              "name": "submissionDate",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-9",
+              "name": "submissionId",
+              "value": "={{ $runIndex + '-' + $now.toMillis() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "01b21db3-64d2-4f1a-ab43-961322207136",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1360,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TkjL3MZkdpp5yd1x"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "94ffffa6-49f2-41c8-a79b-3972302e66b6",
+      "name": "Store Farmer Submissions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -1136,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "cropType"
+            },
+            {
+              "fieldToAggregate": "location"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ae39f813-c909-4a95-a258-48bdf01cf557",
+      "name": "Aggregate Similar Farmers",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Find buyers for the following crop submission:\n\nCrop Type: {{ $json.cropType }}\nLocation: {{ $json.location }}\nTotal Quantity Available: {{ $json.totalQuantity }} kg\nAverage Price: {{ $json.avgPricePerKg }} per kg\n\nSearch the buyer database and return all matching buyers.",
+        "options": {
+          "systemMessage": "You are a crop marketplace agent. Your task is to find suitable buyers for farmers selling crops. Use the buyer database tool to search for buyers interested in the crop type and location provided. Return structured information about matching buyers including their name, contact details, and location."
+        }
+      },
+      "id": "91dc3328-59ff-4173-b00b-bcd866bc1603",
+      "name": "AI Agent - Find Buyers",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -624,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "2ee7c523-a1b7-4750-83f6-48b433cdf6af",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -688,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "zBfmRUvukf3OBosj",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search the buyer database for buyers interested in specific crop types and locations. Parameters: cropType (string), location (string), minQuantity (number)",
+        "url": "https://api.example.com/buyers/search?cropType={cropType}&location={location}&minQuantity={minQuantity}",
+        "options": {}
+      },
+      "id": "1da58475-84c5-4077-822b-5b47db6362d8",
+      "name": "Buyer Database API Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        -560,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.buyersFound }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11fbca50-0c28-4867-a02a-b9b1906ddfb9",
+      "name": "Check If Buyers Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "whatsappNumbers",
+              "value": "={{ $('Aggregate Similar Farmers').item.json.whatsappNumbers.split(',') }}",
+              "type": "array"
+            },
+            {
+              "id": "id-2",
+              "name": "message",
+              "value": "=🌾 Great News! We found buyers for your {{ $('Aggregate Similar Farmers').item.json.cropType }}!\n\n📦 Total Quantity: {{ $('Aggregate Similar Farmers').item.json.totalQuantity }} kg\n💰 Avg Price: ₹{{ $('Aggregate Similar Farmers').item.json.avgPricePerKg }}/kg\n📍 Location: {{ $('Aggregate Similar Farmers').item.json.location }}\n\n👥 Interested Buyers:\n{{ $json.buyers.map((b, i) => (i+1) + '. ' + b.buyerName + ' - ' + b.buyerContact + ' (' + b.buyerLocation + ')').join('\\n') }}\n\nContact them directly to finalize the deal. No middleman fees!",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "746e9cf6-8fdf-4a8a-b2d3-e2c66ba2c08a",
+      "name": "Format WhatsApp Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "whatsappNumbers",
+              "value": "={{ $('Aggregate Similar Farmers').item.json.whatsappNumbers.split(',') }}",
+              "type": "array"
+            },
+            {
+              "id": "id-2",
+              "name": "message",
+              "value": "=🌾 Crop Submission Received\n\nThank you for submitting your {{ $('Aggregate Similar Farmers').item.json.cropType }} details.\n\n📦 Quantity: {{ $('Aggregate Similar Farmers').item.json.totalQuantity }} kg\n📍 Location: {{ $('Aggregate Similar Farmers').item.json.location }}\n\nWe are currently searching for buyers in your area. You will be notified as soon as we find interested buyers.\n\nStay tuned!",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2a5d7580-0e2b-4e1c-b4da-7bf004f4a917",
+      "name": "Format No Buyers Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  notification_type: \"WhatsApp (Simulated)\",\n  to: $json[\"Phone Number\"] || \"Farmer Phone\",\n  message: `✅ Crop Update\n\nYour crop has been successfully aggregated with nearby farmers.\nAI-estimated fair price: ₹14–₹16 per kg.\nBuyer matching is in progress.\nPickup will be scheduled shortly.\n\n– Direct Farmer Market AI`\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e8827fdf-041e-43fe-816f-8ecf5b51e9fc",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "TkjL3MZkdpp5yd1x",
+          "mode": "list",
+          "cachedResultName": "Farmer_Crops_Submissions",
+          "cachedResultUrl": "/projects/9V0vG041lPcWqPyk/datatables/TkjL3MZkdpp5yd1x"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        144,
+        144
+      ],
+      "id": "1998d718-5906-4112-a9c8-c3e79f08362a",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "TkjL3MZkdpp5yd1x",
+          "mode": "list",
+          "cachedResultName": "Farmer_Crops_Submissions",
+          "cachedResultUrl": "/projects/9V0vG041lPcWqPyk/datatables/TkjL3MZkdpp5yd1x"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        144
+      ],
+      "id": "8c49bb1f-756c-4923-a540-815c419c56ee",
+      "name": "Insert row1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Farmer Crop Submission Form": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Store Farmer Submissions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Farmer Submissions": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Similar Farmers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Similar Farmers": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Find Buyers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Find Buyers",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buyer Database API Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Find Buyers",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Find Buyers": {
+      "main": [
+        [
+          {
+            "node": "Check If Buyers Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Buyers Found": {
+      "main": [
+        [
+          {
+            "node": "Format WhatsApp Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format No Buyers Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format WhatsApp Message": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format No Buyers Message": {
+      "main": [
+        []
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Insert row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "80c24129-55f7-4821-8bcc-843c7e652553",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4ca4abb7c54fa45dbb41afed4c9a1d3421aa170e241d1dec19e04ab8e3d88943"
+  },
+  "id": "JBDptrlb3Op3CEESJIKpg",
+  "tags": []
+            }
